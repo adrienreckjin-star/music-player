@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MY SOUND — Music Player</title>
+<style>
+:root{--bg:#090909;--panel:#121212;--panel2:#181818;--line:#292929;--muted:#a7a7a7;--green:#1ed760;--white:#f5f5f5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+.app{max-width:1500px;margin:auto;padding:18px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;min-height:100vh;padding-bottom:116px}
+.sidebar,.main{background:var(--panel);border-radius:12px}
+.sidebar{padding:24px 16px;display:flex;flex-direction:column;gap:22px}
+.brand{font-size:22px;font-weight:900;letter-spacing:1.5px;display:flex;align-items:center;gap:10px}
+.brand-mark{width:34px;height:34px;border-radius:50%;background:var(--green);color:#071108;display:grid;place-items:center;font-size:19px}
+.nav{display:grid;gap:8px}
+.nav button,.side-action{border:0;background:transparent;color:#b8b8b8;text-align:left;padding:11px 10px;border-radius:8px;font-weight:650}
+.nav button.active,.nav button:hover,.side-action:hover{background:#242424;color:white}
+.nav span{margin-right:12px;font-size:18px}
+.library-head{display:flex;align-items:center;justify-content:space-between;color:#c7c7c7;font-weight:700;margin-top:8px}
+.library-head button{background:none;border:0;color:#aaa;font-size:22px}
+.side-note{margin-top:auto;color:#888;font-size:12px;line-height:1.6}
+.main{padding:24px 28px;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:28px}
+.arrows{display:flex;gap:8px}
+.circle-btn{border:0;border-radius:50%;width:36px;height:36px;background:#080808;color:#fff;font-size:20px}
+.top-actions{display:flex;gap:9px;align-items:center}
+.upload-btn{background:var(--green);color:#061006;border:0;border-radius:24px;padding:11px 18px;font-weight:800}
+.upload-btn:hover{transform:scale(1.03);background:#36e875}
+.subtle-btn{background:#242424;color:white;border:1px solid #383838;border-radius:24px;padding:10px 15px}
+h1{font-size:clamp(26px,4vw,38px);margin:0 0 7px}
+.subtitle{color:var(--muted);margin:0 0 25px;font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(190px,270px) 1fr;gap:28px;align-items:end;padding:20px;border-radius:12px;background:linear-gradient(135deg,#26352b,#151d18 55%,#101010);margin-bottom:28px}
+.cover{aspect-ratio:1;max-width:270px;width:100%;border-radius:8px;box-shadow:0 12px 35px #0008;object-fit:cover;background:linear-gradient(135deg,#333,#151515)}
+.cover-placeholder{display:grid;place-items:center;color:#777;font-size:76px}
+.hero-kicker{font-size:12px;font-weight:800;letter-spacing:2px;color:#d0e4d4}
+.hero-title{font-size:clamp(28px,5vw,54px);line-height:1.05;font-weight:900;margin:12px 0}
+.hero-meta{color:#c5c5c5;font-size:14px;line-height:1.7}
+.hero-buttons{display:flex;align-items:center;gap:12px;margin-top:20px;flex-wrap:wrap}
+.play-main{background:var(--green);border:0;color:#061006;border-radius:30px;padding:13px 25px;font-weight:850;font-size:15px}
+.play-main:hover{background:#43ed7e;transform:scale(1.03)}
+.text-btn{border:1px solid #666;background:#171717aa;color:white;border-radius:30px;padding:12px 18px}
+.section-title{font-size:21px;margin:0 0 14px}
+.track-head,.track{display:grid;grid-template-columns:42px minmax(130px,1.6fr) minmax(90px,1fr) 70px;gap:12px;align-items:center}
+.track-head{padding:8px 12px;color:#999;font-size:12px;border-bottom:1px solid var(--line)}
+.track{padding:9px 12px;border-radius:7px;color:#ddd;min-height:61px}
+.track:hover{background:#242424}
+.track.selected{background:#242424}
+.track-no{color:#999;text-align:center;font-size:14px}
+.track.selected .track-no{color:var(--green)}
+.track-info{display:flex;align-items:center;gap:12px;min-width:0}
+.mini-cover{width:42px;height:42px;border-radius:4px;object-fit:cover;background:#292929;display:grid;place-items:center;flex:none;color:#888}
+.track-name{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-artist,.track-album{font-size:12px;color:#999;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-album{font-size:13px}
+.track-duration{text-align:right;color:#aaa;font-size:13px}
+.empty{padding:35px 20px;text-align:center;color:#999;border:1px dashed #383838;border-radius:10px;line-height:1.8}
+.empty strong{color:#eee}
+.lower{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:28px}
+.panel{background:#181818;border-radius:10px;padding:18px;min-width:0}
+.panel h2{font-size:17px;margin:0 0 13px}
+.lyrics{height:190px;overflow:auto;white-space:pre-wrap;line-height:1.9;color:#bdbdbd;font-size:14px}
+.lyrics .current-line{color:var(--green);font-weight:800}
+.lyrics-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.small-btn{border:1px solid #444;background:#242424;color:#ddd;padding:7px 11px;border-radius:18px;font-size:12px}
+.lyrics-help{font-size:12px;color:#888;margin-top:8px}
+.file-input{display:none}
+.player{position:fixed;bottom:0;left:0;right:0;background:#101010;border-top:1px solid #292929;z-index:5;padding:12px 22px;display:grid;grid-template-columns:minmax(150px,1fr) minmax(260px,1.4fr) minmax(130px,1fr);gap:18px;align-items:center}
+.now{display:flex;gap:12px;align-items:center;min-width:0}
+.now img,.now .now-placeholder{width:54px;height:54px;border-radius:5px;object-fit:cover;background:#292929;display:grid;place-items:center;color:#888;flex:none}
+.now-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now-artist{font-size:11px;color:#999;margin-top:5px}
+.controls{display:flex;flex-direction:column;align-items:center;gap:7px}
+.control-row{display:flex;align-items:center;gap:17px}
+.icon-btn{border:0;background:transparent;color:#bdbdbd;font-size:18px;padding:4px}
+.icon-btn:hover,.icon-btn.on{color:var(--green)}
+.icon-btn.main-control{width:34px;height:34px;border-radius:50%;background:#fff;color:#111;font-size:17px}
+.progress-row{display:flex;align-items:center;gap:9px;width:min(100%,520px);font-size:10px;color:#999}
+input[type=range]{accent-color:var(--green);cursor:pointer}
+#seek{width:100%}
+.volume{display:flex;align-items:center;justify-content:flex-end;gap:10px;color:#aaa}
+#volume{width:110px}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#252525;border:1px solid #444;padding:11px 16px;border-radius:24px;z-index:20;display:none;font-size:13px;box-shadow:0 5px 25px #0008}
+@media(max-width:850px){.app{grid-template-columns:1fr;padding:10px 10px 130px}.sidebar{padding:14px;gap:12px}.nav{grid-template-columns:repeat(3,1fr)}.nav button{text-align:center;font-size:12px}.nav span{display:block;margin:0 0 4px}.side-note{display:none}.main{padding:18px 14px}.hero{grid-template-columns:145px 1fr;gap:16px;padding:14px}.hero-title{font-size:28px}.lower{grid-template-columns:1fr}.player{grid-template-columns:1fr 1.5fr;padding:9px 12px;gap:8px}.volume{display:none}}
+@media(max-width:520px){.hero{grid-template-columns:1fr}.cover{max-width:190px}.hero-content{min-width:0}.track-head,.track{grid-template-columns:28px minmax(0,1fr) 54px;gap:7px}.track-head .album-col,.track .track-album{display:none}.track-duration{font-size:11px}.topbar{margin-bottom:20px}.top-actions .subtle-btn{display:none}.player{grid-template-columns:1fr auto}.controls{grid-column:1/-1;grid-row:2}.now{grid-column:1}.now img,.now .now-placeholder{width:40px;height:40px}.volume{display:none}.control-row{gap:22px}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+<input class="file-input" id="audioFiles" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple>
+<input class="file-input" id="coverFile" type="file" accept="image/*">
+<input class="file-input" id="lyricsFile" type="file" accept=".lrc,.txt,text/plain">
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">♫</div> MY SOUND</div>
+    <nav class="nav">
+      <button class="active"><span>⌂</span>ホーム</button>
+      <button id="navLibrary"><span>▤</span>ライブラリ</button>
+      <button id="navLyrics"><span>▤</span>歌詞</button>
+    </nav>
+    <div class="library-head"><span>あなたのプレイリスト</span><button id="addSide" title="曲を追加">＋</button></div>
+    <button class="side-action" id="sideAll">♫　すべての曲</button>
+    <div class="side-note">音楽はこのブラウザ内で再生されます。ファイルはサーバーに送信されません。<br><br>ページを閉じると選択した曲はリセットされます。</div>
+  </aside>
+  <main class="main">
+    <div class="topbar">
+      <div class="arrows"><button class="circle-btn" title="戻る">‹</button><button class="circle-btn" title="進む">›</button></div>
+      <div class="top-actions"><button class="subtle-btn" id="clearBtn">リストをクリア</button><button class="upload-btn" id="uploadBtn">＋ 音楽を追加</button></div>
+    </div>
+    <h1>あなたの音楽。</h1>
+    <p class="subtitle">お気に入りの曲を、好きな順番で。</p>
+    <section class="hero">
+      <div class="cover cover-placeholder" id="heroCover">♫</div>
+      <div class="hero-content">
+        <div class="hero-kicker">YOUR PERSONAL PLAYLIST</div>
+        <div class="hero-title" id="heroTitle">MY MUSIC</div>
+        <div class="hero-meta" id="heroMeta">自分の音楽ファイルを追加して、<br>あなただけのプレイリストを作ろう。</div>
+        <div class="hero-buttons"><button class="play-main" id="heroPlay">▶　再生</button><button class="text-btn" id="coverBtn">ジャケット画像を設定</button></div>
+      </div>
+    </section>
+    <section id="librarySection">
+      <h2 class="section-title">プレイリスト</h2>
+      <div id="trackList">
+        <div class="empty"><strong>まだ曲がありません</strong><br>「音楽を追加」からPC内の音楽ファイルを選択してください。</div>
+      </div>
+    </section>
+    <div class="lower">
+      <section class="panel" id="lyricsPanel">
+        <h2>♫　歌詞</h2>
+        <div class="lyrics-tools"><button class="small-btn" id="loadLyrics">歌詞ファイルを読み込む</button><button class="small-btn" id="editLyrics">歌詞を入力</button></div>
+        <div class="lyrics" id="lyricsText">曲を選択して、歌詞ファイル（.lrc / .txt）を読み込めます。<br><br>LRC形式なら再生位置に合わせて歌詞を表示します。</div>
+        <div class="lyrics-help">※歌詞は曲ごとに読み込めます。LRC形式はタイムスタンプに対応。</div>
+      </section>
+      <section class="panel">
+        <h2>このプレイヤーについて</h2>
+        <div style="color:#aaa;font-size:13px;line-height:1.9">
+          <p>・PCから音楽ファイルを選んで再生できます。</p>
+          <p>・曲を複数選択すると、まとめて追加できます。</p>
+          <p>・ジャケット画像は「ジャケット画像を設定」から選択できます。</p>
+          <p>・歌詞はLRCまたはTXTファイルを曲ごとに読み込めます。</p>
+          <p>・音楽ファイルは外部にアップロードされません。</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<footer class="player">
+  <div class="now">
+    <div class="now-placeholder" id="nowCover">♫</div>
+    <div style="min-width:0"><div class="now-title" id="nowTitle">曲が選択されていません</div><div class="now-artist" id="nowArtist">MY SOUND</div></div>
+  </div>
+  <div class="controls">
+    <div class="control-row">
+      <button class="icon-btn" id="shuffleBtn" title="シャッフル">⤨</button>
+      <button class="icon-btn" id="prevBtn" title="前の曲">|◀</button>
+      <button class="icon-btn main-control" id="playBtn" title="再生">▶</button>
+      <button class="icon-btn" id="nextBtn" title="次の曲">▶|</button>
+      <button class="icon-btn" id="repeatBtn" title="リピート">↻</button>
+    </div>
+    <div class="progress-row"><span id="currentTime">0:00</span><input id="seek" type="range" min="0" max="1000" value="0"><span id="duration">0:00</span></div>
+  </div>
+  <div class="volume"><span>🔊</span><input id="volume" type="range" min="0" max="1" step=".01" value=".8"></div>
+</footer>
+<audio id="audio" preload="metadata"></audio>
+<script>
+const $=id=>document.getElementById(id);
+const audio=$('audio');
+let tracks=[],current=-1,shuffle=false,repeat='off',objectUrls=[],lyricsByTrack=new Map(),parsedLyrics=[];
+let manualCover=null;
+function toast(msg){const t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',2400)}
+function fmt(s){if(!Number.isFinite(s))return'0:00';return Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function addFiles(files){
+ const valid=[...files].filter(f=>f.type.startsWith('audio/')||/\.(mp3|wav|m4a|aac|ogg|flac|opus)$/i.test(f.name));
+ if(!valid.length){toast('音楽ファイルを選択してください');return}
+ valid.forEach(file=>{const url=URL.createObjectURL(file);objectUrls.push(url);tracks.push({file,url,name:file.name.replace(/\.[^.]+$/,''),artist:'ローカルファイル',cover:null,lyrics:''})});
+ render();toast(valid.length+'曲を追加しました');
+ if(current<0&&tracks.length)selectTrack(0,false);
+}
+function render(){
+ const list=$('trackList');
+ if(!tracks.length){list.innerHTML='<div class="empty"><strong>まだ曲がありません</strong><br>「音楽を追加」からPC内の音楽ファイルを選択してください。</div>';return}
+ list.innerHTML='<div class="track-head"><div>#</div><div>タイトル</div><div class="album-col">ファイル</div><div style="text-align:right">時間</div></div>'+tracks.map((t,i)=>`<div class="track ${i===current?'selected':''}" data-i="${i}"><div class="track-no">${i===current&& !audio.paused?'♫':i+1}</div><div class="track-info">${t.cover?`<img class="mini-cover" src="${t.cover}">`:'<div class="mini-cover">♫</div>'}<div style="min-width:0"><div class="track-name">${escapeHtml(t.name)}</div><div class="track-artist">${escapeHtml(t.artist)}</div></div></div><div class="track-album album-col">${escapeHtml(t.file.name)}</div><div class="track-duration">${fmt(t.duration||0)}</div></div>`).join('');
+ list.querySelectorAll('.track').forEach(el=>el.addEventListener('click',()=>selectTrack(Number(el.dataset.i),true)));
+ $('heroMeta').textContent=tracks.length+'曲 • ローカル音楽ライブラリ';
+}
+function setCover(el,url){
+ if(url){el.innerHTML='';const img=document.createElement('img');img.src=url;img.alt='ジャケット';img.style.cssText='width:100%;height:100%;object-fit:cover;border-radius:inherit';el.appendChild(img)}
+ else{el.innerHTML='♫';el.classList.add('cover-placeholder')}
+}
+function updateCurrent(){
+ const t=tracks[current];if(!t)return;
+ $('nowTitle').textContent=t.name;$('nowArtist').textContent=t.artist;
+ $('nowCover').innerHTML=t.cover?`<img src="${t.cover}" style="width:100%;height:100%;object-fit:cover;border-radius:5px">`:'♫';
+ $('heroTitle').textContent=t.name;setCover($('heroCover'),t.cover||manualCover);
+ $('heroMeta').textContent=t.artist+' • '+tracks.length+'曲';
+ $('playBtn').textContent=audio.paused?'▶':'Ⅱ';
+ $('heroPlay').textContent=audio.paused?'▶　再生':'Ⅱ　停止';
+ renderLyrics();render();
+}
+function selectTrack(i,autoplay=true){
+ if(i<0||i>=tracks.length)return;
+ current=i;audio.src=tracks[i].url;audio.load();
+ const ready=()=>{tracks[i].duration=audio.duration;render();audio.removeEventListener('loadedmetadata',ready)};
+ audio.addEventListener('loadedmetadata',ready);
+ updateCurrent();
+ if(autoplay)audio.play().catch(()=>toast('再生できませんでした。別の形式を試してください'));
+}
+function playPause(){if(current<0){if(tracks.length)selectTrack(0,true);else $('audioFiles').click();return}if(audio.paused)audio.play().catch(()=>toast('この音声ファイルを再生できません'));else audio.pause()}
+function next(){
+ if(!tracks.length)return;
+ let n=current;
+ if(shuffle&&tracks.length>1){do{n=Math.floor(Math.random()*tracks.length)}while(n===current)}
+ else n=(current+1)%tracks.length;
+ selectTrack(n,true);
+}
+function previous(){if(audio.currentTime>3){audio.currentTime=0;return}if(!tracks.length)return;selectTrack((current-1+tracks.length)%tracks.length,true)}
+function updatePlayState(){ $('playBtn').textContent=audio.paused?'▶':'Ⅱ';$('heroPlay').textContent=audio.paused?'▶　再生':'Ⅱ　停止';render()}
+$('uploadBtn').onclick=$('addSide').onclick=()=>$('audioFiles').click();
+$('audioFiles').onchange=e=>{addFiles(e.target.files);e.target.value=''};
+$('playBtn').onclick=$('heroPlay').onclick=playPause;
+$('nextBtn').onclick=next;$('prevBtn').onclick=previous;
+$('shuffleBtn').onclick=()=>{shuffle=!shuffle;$('shuffleBtn').classList.toggle('on',shuffle);toast(shuffle?'シャッフル ON':'シャッフル OFF')};
+$('repeatBtn').onclick=()=>{repeat=repeat==='off'?'all':repeat==='all'?'one':'off';$('repeatBtn').classList.toggle('on',repeat!=='off');$('repeatBtn').textContent=repeat==='one'?'↻¹':'↻';toast(repeat==='off'?'リピート OFF':repeat==='all'?'全曲リピート':'1曲リピート')};
+audio.onplay=updatePlayState;audio.onpause=updatePlayState;
+audio.ontimeupdate=()=>{$('currentTime').textContent=fmt(audio.currentTime);$('duration').textContent=fmt(audio.duration);if(Number.isFinite(audio.duration))$('seek').value=audio.currentTime/audio.duration*1000;syncLyrics()};
+audio.onloadedmetadata=()=>{$('duration').textContent=fmt(audio.duration)};
+audio.onended=()=>{if(repeat==='one'){audio.currentTime=0;audio.play()}else if(repeat==='all'||current<tracks.length-1)next();else updatePlayState()};
+$('seek').oninput=e=>{if(Number.isFinite(audio.duration))audio.currentTime=e.target.value/1000*audio.duration};
+$('volume').oninput=e=>audio.volume=Number(e.target.value);
+audio.volume=.8;
+$('clearBtn').onclick=()=>{if(!tracks.length)return;if(!confirm('プレイリストをクリアしますか？'))return;audio.pause();audio.removeAttribute('src');audio.load();tracks=[];current=-1;lyricsByTrack.clear();parsedLyrics=[];manualCover=null;updateEmpty();toast('プレイリストをクリアしました')};
+function updateEmpty(){$('nowTitle').textContent='曲が選択されていません';$('nowArtist').textContent='MY SOUND';$('nowCover').textContent='♫';$('heroTitle').textContent='MY MUSIC';$('heroMeta').innerHTML='自分の音楽ファイルを追加して、<br>あなただけのプレイリストを作ろう。';$('heroCover').innerHTML='♫';$('heroCover').classList.add('cover-placeholder');$('lyricsText').textContent='曲を選択して、歌詞ファイル（.lrc / .txt）を読み込めます。';$('playBtn').textContent='▶';$('heroPlay').textContent='▶　再生';render()}
+$('coverBtn').onclick=()=>{if(current<0){toast('先に曲を選択してください');return}$('coverFile').click()};
+$('coverFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);objectUrls.push(url);tracks[current].cover=url;manualCover=url;updateCurrent();toast('ジャケット画像を設定しました');e.target.value=''};
+$('loadLyrics').onclick=()=>{if(current<0){toast('先に曲を選択してください');return}$('lyricsFile').click()};
+$('lyricsFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;tracks[current].lyrics=await f.text();lyricsByTrack.set(current,tracks[current].lyrics);parseLyrics();renderLyrics();toast('歌詞を読み込みました');e.target.value=''};
+$('editLyrics').onclick=()=>{if(current<0){toast('先に曲を選択してください');return}const val=prompt('歌詞を入力してください（改行できます）',tracks[current].lyrics||'');if(val!==null){tracks[current].lyrics=val;lyricsByTrack.set(current,val);parseLyrics();renderLyrics()}};
+function parseLyrics(){const raw=tracks[current]?.lyrics||'';parsedLyrics=[];for(const line of raw.split(/\r?\n/)){const re=/\[(\d{2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;let m,found=false;while((m=re.exec(line))){found=true;const frac=m[3]?Number('0.'+m[3]):0;parsedLyrics.push({time:Number(m[1])*60+Number(m[2])+frac,text:line.replace(/\[[^\]]+\]/g,'').trim()})}if(!found&&line.trim())parsedLyrics.push({time:null,text:line})}parsedLyrics.sort((a,b)=>(a.time??Infinity)-(b.time??Infinity))}
+function renderLyrics(){const raw=tracks[current]?.lyrics;if(!raw){$('lyricsText').textContent='この曲の歌詞はまだありません。\\n「歌詞ファイルを読み込む」から .lrc / .txt を追加できます。';return}parseLyrics();$('lyricsText').innerHTML=parsedLyrics.map((l,i)=>`<div data-line="${i}">${escapeHtml(l.text)}</div>`).join('')}
+function syncLyrics(){if(!parsedLyrics.length)return;let active=-1;parsedLyrics.forEach((l,i)=>{if(l.time!==null&&l.time<=audio.currentTime)active=i});if(active>=0){const box=$('lyricsText');box.querySelectorAll('[data-line]').forEach((el,i)=>el.classList.toggle('current-line',i===active));const line=box.querySelector(`[data-line="${active}"]`);if(line&&box.scrollHeight>box.clientHeight)line.scrollIntoView({block:'nearest',behavior:'smooth'})}}
+$('navLibrary').onclick=()=>$('librarySection').scrollIntoView({behavior:'smooth'});
+$('sideAll').onclick=()=>$('librarySection').scrollIntoView({behavior:'smooth'});
+$('navLyrics').onclick=()=>$('lyricsPanel').scrollIntoView({behavior:'smooth'});
+document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;if(e.code==='Space'){e.preventDefault();playPause()}if(e.code==='ArrowRight'&&current>=0)audio.currentTime=Math.min(audio.duration||0,audio.currentTime+5);if(e.code==='ArrowLeft'&&current>=0)audio.currentTime=Math.max(0,audio.currentTime-5)});
+window.addEventListener('beforeunload',()=>objectUrls.forEach(URL.revokeObjectURL));
+</script>
+</body>
+</html>
